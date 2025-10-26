@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Treasure for My drlng Aishu 💖</title>
+<style>
+  :root{
+    --bg:#fff0f7;
+    --card:#fff;
+    --accent:#ff4f93;
+    --muted:#6b6b6b;
+    --soft:#ffdfee;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg, #fff7fb 0%, var(--bg) 100%);
+    display:flex; align-items:center; justify-content:center;
+    min-height:100vh; padding:20px;
+  }
+  .wrap{ width:100%; max-width:480px; }
+  .card{
+    background:var(--card);
+    border-radius:18px;
+    padding:22px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.08);
+    position:relative;
+    overflow:hidden;
+  }
+  header{ text-align:center; margin-bottom:6px }
+  .title{ font-size:22px; color:var(--accent); margin:0; }
+  .subtitle{ font-size:13px; color:var(--muted); margin:6px 0 12px; }
+  .stage{ margin-top:10px; }
+  .clueBox{
+    background: linear-gradient(180deg,#fff,#fff6fb);
+    border-radius:12px;
+    padding:16px;
+    border:1px solid rgba(255,79,147,0.06);
+    min-height:120px;
+  }
+  .clueText{ font-size:18px; color:#333; line-height:1.4; margin-bottom:10px; }
+  .options{ display:flex; flex-direction:column; gap:10px; }
+  .opt{
+    padding:10px 12px;
+    border-radius:12px;
+    border:1px solid rgba(0,0,0,0.06);
+    background:#fff;
+    cursor:pointer;
+    text-align:left;
+    font-weight:600;
+    display:flex; align-items:center; gap:10px;
+  }
+  .opt:hover{ transform:translateY(-3px); box-shadow:0 8px 20px rgba(0,0,0,0.06); }
+  .small{ font-size:13px; color:var(--muted); margin-top:12px }
+  .progress{ height:8px; background:linear-gradient(90deg,#ffd7e9,#fff); border-radius:999px; overflow:hidden; margin-top:12px; }
+  .bar{ height:100%; width:0%; background:linear-gradient(90deg,#ff9ab7,#ff4f93); transition:width .5s ease; }
+  .hearts{ position:absolute; right:-40px; top:-40px; font-size:80px; opacity:0.06; transform:rotate(20deg); pointer-events:none; }
+  .footer{ text-align:center; margin-top:14px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .btn{ padding:10px 14px; border-radius:999px; border:none; cursor:pointer; font-weight:700; }
+  .btn.secondary{ background:transparent; color:var(--accent); border:2px dashed rgba(255,79,147,0.12); }
+  .confetti-canvas{ position:fixed; left:0; top:0; pointer-events:none; z-index:9999; }
+  /* final */
+  .final{
+    text-align:center;
+    padding:10px;
+  }
+  .final h2{ color:var(--accent); margin:6px 0; }
+  .final p{ color:#333; font-size:16px; line-height:1.5 }
+  .heart-small{ font-size:26px; margin-left:6px }
+  @media (max-width:420px){
+    .title{ font-size:20px }
+    .clueText{ font-size:16px }
+  }
+</style>
+</head>
+<body>
+  <canvas id="confetti" class="confetti-canvas"></canvas>
+  <div class="wrap">
+    <div class="card" id="card">
+      <div class="hearts">💖🐻</div>
+      <header>
+        <h1 class="title">A Little Hunt for <span style="white-space:nowrap">My drlng Aishu</span> 💌</h1>
+        <div class="subtitle">Solve the cute clues and unlock a secret at the end ✨</div>
+      </header>
+
+      <div class="stage">
+        <div class="clueBox" id="clueBox">
+          <div id="clueNumber" style="font-size:12px;color:var(--muted);margin-bottom:8px">Clue 1 of 5</div>
+          <div class="clueText" id="clueText">Loading clue...</div>
+
+          <div class="options" id="options"></div>
+
+          <div class="small" id="hintText">Tip: pick the option that feels most "cute & true" 💖</div>
+          <div class="progress" aria-hidden="true"><div class="bar" id="bar"></div></div>
+        </div>
+
+        <div id="result" style="margin-top:12px; min-height:44px; font-weight:700; color:var(--accent)"></div>
+
+        <div class="footer">
+          <button class="btn secondary" id="restartBtn" style="display:none">Restart Hunt 🔁</button>
+          <button class="btn secondary" id="shareBtn" style="display:none">Share this page 📲</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Cute + Romantic treasure hunt, 5 clues, multiple choice.
+  const clues = [
+    {
+      q: "Clue 1 — Where does my heart like to go when I see you?",
+      opts: ["The moon", "Your smile", "The market"],
+      a: 1,
+      hint: "It's your smile that brightens everything."
+    },
+    {
+      q: "Clue 2 — I call you something sweet. Which one fits best?",
+      opts: ["My drlng", "My teacher", "My neighbor"],
+      a: 0,
+      hint: "It's exactly how your name is written on this page."
+    },
+    {
+      q: "Clue 3 — Which tiny friend would I give you as a gift?",
+      opts: ["A teddy bear", "A cactus", "A textbook"],
+      a: 0,
+      hint: "Soft, cuddly, and cute 🐻"
+    },
+    {
+      q: "Clue 4 — Where would I take you on a first date?",
+      opts: ["A cozy coffee shop", "A dentist", "An airport runway"],
+      a: 0,
+      hint: "Warm drinks and soft chairs ☕"
+    },
+    {
+      q: "Clue 5 — What do I quietly say in my heart about you?",
+      opts: ["I kinda like you", "I really, really love you", "I forgot your name"],
+      a: 1,
+      hint: "This one is the whole truth 💘"
+    }
+  ];
+
+  let index = 0;
+  const total = clues.length;
+  const clueTextEl = document.getElementById('clueText');
+  const optionsEl = document.getElementById('options');
+  const clueNumberEl = document.getElementById('clueNumber');
+  const resultEl = document.getElementById('result');
+  const barEl = document.getElementById('bar');
+  const hintEl = document.getElementById('hintText');
+  const restartBtn = document.getElementById('restartBtn');
+  const shareBtn = document.getElementById('shareBtn');
+
+  function renderClue(i){
+    const c = clues[i];
+    clueNumberEl.textContent = `Clue ${i+1} of ${total}`;
+    clueTextEl.textContent = c.q;
+    optionsEl.innerHTML = '';
+    hintEl.textContent = 'Tip: pick the option that feels most "cute & true" 💖';
+
+    c.opts.forEach((opt, idx)=>{
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.innerHTML = `<span style="font-weight:900; color:var(--accent)">${String.fromCharCode(65+idx)}</span> ${opt}`;
+      b.addEventListener('click', ()=> handleAnswer(idx));
+      optionsEl.appendChild(b);
+    });
+
+    // update progress bar
+    barEl.style.width = `${Math.round((i/total)*100)}%`;
+    resultEl.textContent = '';
+  }
+
+  function handleAnswer(choice){
+    const c = clues[index];
+    if(choice === c.a){
+      // correct
+      resultEl.style.color = '#119955';
+      resultEl.textContent = "Correct! ✨";
+      sparkleAtCenter();
+      setTimeout(()=>{
+        index++;
+        if(index >= total){
+          showFinal();
+        } else {
+          renderClue(index);
+        }
+      }, 700);
+    } else {
+      // wrong
+      resultEl.style.color = '#cc3366';
+      resultEl.textContent = "Oh! That's not it — try the next lovely hint 💫";
+      // small shake animation
+      const card = document.getElementById('card');
+      card.animate([
+        { transform: 'translateX(0)' },
+        { transform: 'translateX(-8px)' },
+        { transform: 'translateX(8px)' },
+        { transform: 'translateX(0)' }
+      ], { duration: 350 });
+      // show tiny hint for this clue after a short delay
+      setTimeout(()=> {
+        hintEl.textContent = c.hint;
+      }, 400);
+    }
+  }
+
+  function showFinal(){
+    // reveal confession
+    optionsEl.innerHTML = '';
+    clueNumberEl.textContent = 'Unlocked 💘';
+    clueTextEl.innerHTML = '<strong>Treasure uncovered</strong>';
+    barEl.style.width = '100%';
+    resultEl.style.color = 'var(--accent)';
+    resultEl.innerHTML = 'You did it — open your secret 💝';
+    const finalHTML = `
+      <div class="final" style="padding-top:6px">
+        <h2>For My drlng Aishu 💖</h2>
+        <p>Your smile is my favorite place.<br>
+           My heart keeps whispering your name… and it smiles like a fool.<br>
+           I really, really love you — more than these cute hearts can show 🐻💕<br>
+        </p>
+        <p style="font-weight:800; margin-top:6px; font-size:18px">Will you be mine? 💘 <span class="heart-small">🥹❤️</span></p>
+        <div style="margin-top:12px">
+          <button id="yesBtn" class="btn" style="background:linear-gradient(90deg,#ff9ab7,#ff4f93); color:white; border-radius:999px; padding:10px 18px">Yes! 🥹❤️</button>
+          <button id="maybeBtn" class="btn" style="background:#ffdfe9; color:#b30059; border-radius:999px; padding:10px 18px">Maybe… impress me 😏</button>
+          <button id="noBtn" class="btn" style="background:#eee; color:#555; border-radius:999px; padding:10px 18px">No, but keep trying 😘</button>
+        </div>
+      </div>
+    `;
+    clueTextEl.insertAdjacentHTML('afterend', finalHTML);
+    // animate hearts/confetti
+    spawnConfetti(80);
+    for(let i=0;i<18;i++){
+      setTimeout(()=> spawnHeart(window.innerWidth/2 + (Math.random()-0.5)*180, window.innerHeight/2 + (Math.random()-0.5)*40), i*60);
+    }
+    document.getElementById('yesBtn').addEventListener('click', ()=> {
+      showResponse('YAY 🎉 She said yes! Celebrate together 💖');
+    });
+    document.getElementById('maybeBtn').addEventListener('click', ()=> {
+      showResponse('Okay ☺️ Give her time. You were brave — well done.');
+    });
+    document.getElementById('noBtn').addEventListener('click', ()=> {
+      showResponse('Thanks for being honest. You are kind for trying. 💛');
+    });
+
+    restartBtn.style.display = 'inline-block';
+    shareBtn.style.display = 'inline-block';
+  }
+
+  function showResponse(text){
+    resultEl.style.color = '#222';
+    resultEl.textContent = text;
+    // extra confetti on a yes!
+    if(text.includes('yes')){
+      spawnConfetti(120);
+    }
+  }
+
+  // hearts
+  function spawnHeart(x, y){
+    const heart = document.createElement('div');
+    heart.textContent = '💖';
+    heart.style.position = 'fixed';
+    heart.style.left = x + 'px';
+    heart.style.top = y + 'px';
+    heart.style.fontSize = (14 + Math.random()*34) + 'px';
+    heart.style.opacity = 1;
+    heart.style.transform = 'translate(-50%,-50%) scale(0.6)';
+    heart.style.transition = 'transform 1s ease, opacity 1s ease, top 1s ease';
+    document.body.appendChild(heart);
+    requestAnimationFrame(()=> {
+      heart.style.transform = 'translate(-50%,-200px) scale(1)';
+      heart.style.top = (y - 180 - Math.random()*80) + 'px';
+      heart.style.opacity = 0;
+    });
+    setTimeout(()=> heart.remove(), 1200);
+  }
+
+  // simple confetti (canvas)
+  const confettiCanvas = document.getElementById('confetti');
+  const ctx = confettiCanvas.getContext('2d');
+  function resizeCanvas(){ confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight; }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+  let confettiPieces = [];
+  function ConfettiPiece(){
+    this.x = Math.random()*confettiCanvas.width;
+    this.y = -10 - Math.random()*200;
+    this.size = 6 + Math.random()*10;
+    this.color = ['#ff6b9a','#ffd1e0','#ff9fb1','#ffc1e3'][Math.floor(Math.random()*4)];
+    this.vel = 1 + Math.random()*4;
+    this.rot = Math.random()*360;
+    this.spin = (Math.random()-0.5)*6;
+  }
+  function spawnConfetti(n=40){
+    for(let i=0;i<n;i++) confettiPieces.push(new ConfettiPiece());
+    if(!animationRunning) startConfetti();
+  }
+  let animationRunning = false;
+  function startConfetti(){
+    animationRunning = true;
+    (function draw(){
+      if(!animationRunning) return;
+      ctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+      for(let i=confettiPieces.length-1;i>=0;i--){
+        const p = confettiPieces[i];
+        p.y += p.vel;
+        p.x += Math.sin((p.y+p.size)/20)*2;
+        p.rot += p.spin;
+        ctx.save();
+        ctx.translate(p.x,p.y);
+        ctx.rotate(p.rot*Math.PI/180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+        ctx.restore();
+        if(p.y > confettiCanvas.height + 40){ confettiPieces.splice(i,1); }
+      }
+      if(confettiPieces.length) requestAnimationFrame(draw); else animationRunning = false;
+    })();
+  }
+
+  // small sparkle animation at center
+  function sparkleAtCenter(){
+    const x = window.innerWidth/2 + (Math.random()-0.5)*120;
+    const y = window.innerHeight/2 + (Math.random()-0.5)*40;
+    for(let i=0;i<6;i++){
+      setTimeout(()=> spawnHeart(x + (Math.random()-0.5)*60, y + (Math.random()-0.5)*60), i*90);
+    }
+  }
+
+  // restart/share handlers
+  restartBtn.addEventListener('click', ()=> {
+    index = 0;
+    // remove final area if present
+    const final = document.querySelector('.final');
+    if(final) final.remove();
+    document.getElementById('clueNumber').textContent = '';
+    renderClue(0);
+    restartBtn.style.display = 'none';
+    shareBtn.style.display = 'none';
+    barEl.style.width = '0%';
+    resultEl.textContent = '';
+  });
+
+  shareBtn.addEventListener('click', ()=> {
+    // try web share API
+    if(navigator.share){
+      navigator.share({
+        title: 'A little hunt for you 💖',
+        text: 'A special treasure hunt just for you 💌',
+        url: location.href
+      }).catch(()=> alert('Sharing failed — you can also send the file directly.'))
+    } else {
+      alert('To share: send this file or open it in a browser and copy the link if hosted.');
+    }
+  });
+
+  // init
+  renderClue(0);
+
+  // friendly tap anywhere for tiny hearts
+  document.addEventListener('click', (e)=>{
+    if(e.target.closest('.opt') || e.target.tagName.toLowerCase()==='button') return;
+    spawnHeart(e.clientX, e.clientY);
+  });
+
+  // prevent accidental selection
+  document.addEventListener('touchmove', function(){}, {passive:true});
+</script>
+
+</body>
+</html>
